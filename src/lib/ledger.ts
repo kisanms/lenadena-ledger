@@ -244,6 +244,24 @@ export function receiptMessage(opts: {
   const { business, party, entry, balance, upiId, dueDate } = opts;
   const currentLang = opts.lang || getActiveLang();
   const r = (n: number) => "₹" + Math.abs(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  if (entry) {
+    const isCredit = party.kind === "customer"
+      ? entry.direction === "gave"
+      : entry.direction === "got";
+    const simpleAmount = (n: number) =>
+      "₹" + Math.abs(n).toLocaleString("en-IN", { maximumFractionDigits: 2, useGrouping: false });
+    const balanceLine = balance > 0
+      ? `Balance now: ${simpleAmount(balance)} Due`
+      : balance < 0
+        ? `Balance now: ${simpleAmount(balance)} Payable`
+        : "Balance now: ₹0 Settled";
+
+    return [
+      `LenaDena: ${simpleAmount(entry.amount)} ${isCredit ? "credit" : "payment"} added by ${business?.trim() || "LenaDena"}.`,
+      balanceLine,
+      "https://lenadena-one-stop-solution.vercel.app/apk",
+    ].join("\n");
+  }
   const lines = [`*${business || "LenaDena"}* 🧾`, `Namaste ${party.name} ji,`, ""];
   if (!entry && dueDate && balance > 0) {
     const late = daysUntil(dueDate) < 0;
@@ -253,28 +271,6 @@ export function receiptMessage(opts: {
         : `Aapka *${r(balance)}* ka bhugtan *${fmtDue(dueDate)}* tak due hai 🙏`,
       "",
     );
-  }
-  if (entry) {
-    const d = new Date(entry.entry_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-    let what = "";
-    if (entry.direction === "got") {
-      if (party.kind === "customer") {
-        what = currentLang === "hi" ? "भुगतान प्राप्त हुआ" : currentLang === "gu" ? "ચુકવણી મળી" : currentLang === "mr" ? "पेमेंट मिळाले" : currentLang === "hinglish" ? "Payment mila" : "Payment received";
-      } else {
-        what = currentLang === "hi" ? "सामान / क्रेडिट प्राप्त हुआ" : currentLang === "gu" ? "માલ મળ્યો" : currentLang === "mr" ? "माल मिळाला" : currentLang === "hinglish" ? "Goods receive hue" : "Goods/credit received";
-      }
-    } else {
-      if (party.kind === "customer") {
-        what = currentLang === "hi" ? "उधार दिया गया" : currentLang === "gu" ? "ઉધાર આપેલ" : currentLang === "mr" ? "उधार दिले" : currentLang === "hinglish" ? "Udhaar diya" : "Credit given";
-      } else {
-        what = currentLang === "hi" ? "भुगतान किया गया" : currentLang === "gu" ? "ચુકવણી કરી" : currentLang === "mr" ? "पेमेंट केले" : currentLang === "hinglish" ? "Payment kiya" : "Payment made";
-      }
-    }
-    const noteWord = currentLang === "hi" || currentLang === "mr" ? "नोट" : currentLang === "gu" ? "નોંધ" : "Note";
-    const onWord = currentLang === "hi" || currentLang === "mr" ? "दिनांक" : currentLang === "gu" ? "તારીખ" : "on";
-    lines.push(`${what}: *${r(entry.amount)}* ${onWord} ${d}`);
-    if (entry.note) lines.push(`${noteWord}: ${entry.note}`);
-    lines.push("");
   }
   if (balance > 0) {
     const balDue = currentLang === "hi" ? "आपकी तरफ कुल बाकी" : currentLang === "gu" ? "તમારી તરફ બાકી રકમ" : currentLang === "mr" ? "तुमच्याकडे येणे बाकी" : currentLang === "hinglish" ? "Balance due from you" : "Balance due from you";

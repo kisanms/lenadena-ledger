@@ -71,19 +71,19 @@ export function AddPartyDialog({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent>
-        <div className="mx-auto w-full max-w-md px-4 pb-8">
-          <DrawerHeader className="px-0">
+      <DrawerContent className="h-[92dvh] max-h-[92dvh] flex flex-col focus:outline-none">
+        <div className="mx-auto flex h-full min-h-0 w-full max-w-md flex-1 flex-col overflow-hidden px-4">
+          <DrawerHeader className="shrink-0 px-0 text-left">
             <DrawerTitle className="font-display text-2xl">
               {kind === "customer" ? t("add_customer") : t("add_supplier")}
             </DrawerTitle>
           </DrawerHeader>
           {canPick && (
-            <Button variant="secondary" className="w-full h-12 mb-4" onClick={pick}>
+            <Button type="button" variant="secondary" className="mb-4 h-12 w-full shrink-0" onClick={pick}>
               <Contact className="mr-2 h-5 w-5" /> Pick from phone contacts
             </Button>
           )}
-          <div className="space-y-4">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pb-4">
             <div className="space-y-1.5">
               <Label htmlFor="pname">Name</Label>
               <Input id="pname" className="h-12" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ramesh Kirana" />
@@ -112,7 +112,9 @@ export function AddPartyDialog({
               <Input id="pemail" className="h-12" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@email.com" />
             </div>
             <p className="text-xs text-muted-foreground">If they use LenaDena with this mobile or email, they'll see this khata live.</p>
-            <Button className="w-full h-12 text-base" onClick={save} disabled={saving}>
+          </div>
+          <div className="shrink-0 border-t bg-background/95 px-0 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <Button className="h-12 w-full text-base" onClick={save} disabled={saving}>
               {saving ? "Saving…" : "Save"}
             </Button>
           </div>
